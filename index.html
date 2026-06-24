@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Predictive Analytics Dashboard — Vansh Sirohi</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f8f9fb;
+      --surface: #ffffff;
+      --surface2: #f1f3f7;
+      --border: rgba(0,0,0,0.08);
+      --border2: rgba(0,0,0,0.14);
+      --text: #1a1c22;
+      --text2: #555b6b;
+      --text3: #8a91a3;
+      --blue: #2563eb;
+      --blue-light: #dbeafe;
+      --pink: #d4537e;
+      --green: #15803d;
+      --green-light: #dcfce7;
+      --amber: #b45309;
+      --amber-light: #fef3c7;
+      --red: #b91c1c;
+      --red-light: #fee2e2;
+      --radius: 10px;
+      --radius-lg: 14px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .header-left h1 {
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .header-left p {
+      font-size: 12px;
+      color: var(--text3);
+      margin-top: 2px;
+    }
+
+    .author-badge {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--blue);
+      background: var(--blue-light);
+      padding: 5px 12px;
+      border-radius: 20px;
+      letter-spacing: 0.01em;
+    }
+
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 3rem;
+    }
+
+    .section-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text3);
+      margin-bottom: 0.75rem;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .control-group label {
+      font-size: 13px;
+      color: var(--text2);
+      font-weight: 500;
+    }
+
+    select {
+      font-size: 13px;
+      padding: 6px 10px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border2);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      outline: none;
+      transition: border-color .15s;
+    }
+
+    select:focus { border-color: var(--blue); }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 1.75rem;
+    }
+
+    .metric {
+      background: var(--surface2);
+      border-radius: var(--radius);
+      padding: 1rem 1.1rem;
+    }
+
+    .metric .lbl {
+      font-size: 11px;
+      color: var(--text3);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .metric .val {
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--text);
+      margin-top: 5px;
+      letter-spacing: -0.02em;
+    }
+
+    .metric .val span { font-size: 13px; color: var(--text3); font-weight: 400; }
+
+    .metric .chg {
+      font-size: 11px;
+      margin-top: 4px;
+      color: var(--text3);
+    }
+
+    .chg.up { color: var(--green); }
+    .chg.dn { color: var(--red); }
+
+    .chart-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 1.75rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.1rem 1.25rem;
+    }
+
+    .card h3 {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .card p {
+      font-size: 11px;
+      color: var(--text3);
+      margin-top: 2px;
+      margin-bottom: 0.75rem;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .legend span {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--text2);
+    }
+
+    .legend i {
+      width: 20px;
+      height: 3px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .legend i.ci {
+      height: 10px;
+      width: 16px;
+      border-radius: 3px;
+      opacity: 0.45;
+    }
+
+    .chart-wrap { position: relative; }
+
+    .acc-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 1.75rem;
+    }
+
+    .acc-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1rem 1.25rem;
+      text-align: center;
+    }
+
+    .acc-card .a-lbl {
+      font-size: 11px;
+      color: var(--text3);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      font-weight: 500;
+    }
+
+    .acc-card .a-val {
+      font-size: 21px;
+      font-weight: 600;
+      margin-top: 5px;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .acc-card .a-desc {
+      font-size: 10px;
+      color: var(--text3);
+      margin-top: 4px;
+    }
+
+    .good { color: var(--green) !important; }
+    .warn { color: var(--amber) !important; }
+    .bad  { color: var(--red)   !important; }
+
+    .residual-info {
+      font-size: 11px;
+      color: var(--text3);
+      margin-top: 8px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      font-size: 12px;
+      color: var(--text3);
+      border-top: 1px solid var(--border);
+      margin-top: 2rem;
+    }
+
+    @media (max-width: 700px) {
+      .metrics { grid-template-columns: 1fr 1fr; }
+      .chart-row { grid-template-columns: 1fr; }
+      .acc-grid { grid-template-columns: 1fr 1fr; }
+      header { flex-direction: column; align-items: flex-start; gap: 8px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <h1>Predictive Analytics Dashboard</h1>
+    <p>Linear regression &amp; time-series forecasting with accuracy metrics</p>
+  </div>
+  <span class="author-badge">Vansh Sirohi</span>
+</header>
+
+<main>
+  <div class="section-label">configuration</div>
+  <div class="controls">
+    <div class="control-group">
+      <label for="datasetSel">Dataset</label>
+      <select id="datasetSel">
+        <option value="sales">Monthly Sales Revenue</option>
+        <option value="temp">Global Temperature Anomaly</option>
+        <option value="users">App User Growth</option>
+      </select>
+    </div>
+    <div class="control-group">
+      <label for="horizonSel">Forecast horizon</label>
+      <select id="horizonSel">
+        <option value="6">6 months</option>
+        <option value="12" selected>12 months</option>
+        <option value="24">24 months</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="section-label">dataset overview</div>
+  <div class="metrics" id="overviewMetrics"></div>
+
+  <div class="chart-row">
+    <div class="card">
+      <h3>Historical data + linear trend</h3>
+      <p>Fitted regression line over observed values</p>
+      <div class="legend">
+        <span><i style="background:#2563eb"></i>Observed</span>
+        <span><i style="background:#d4537e"></i>Trend</span>
+      </div>
+      <div class="chart-wrap" style="height:210px">
+        <canvas id="trendChart" role="img" aria-label="Historical data with fitted linear trend line"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Forecast</h3>
+      <p>Predicted values with 95% confidence interval</p>
+      <div class="legend">
+        <span><i style="background:#2563eb"></i>Historical</span>
+        <span><i style="background:#2563eb;opacity:.5;border-top:2px dashed #2563eb;height:0px;margin-top:1px"></i>Forecast</span>
+        <span><i class="ci" style="background:#93c5fd"></i>95% CI</span>
+      </div>
+      <div class="chart-wrap" style="height:210px">
+        <canvas id="forecastChart" role="img" aria-label="Forecast chart with 95% confidence interval bands"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label">model accuracy metrics</div>
+  <div class="acc-grid" id="accGrid"></div>
+
+  <div class="chart-row">
+    <div class="card">
+      <h3>Residuals plot</h3>
+      <p>Prediction errors over time — ideal: random scatter around zero</p>
+      <div class="chart-wrap" style="height:190px">
+        <canvas id="residChart" role="img" aria-label="Bar chart of residuals (prediction errors) over time"></canvas>
+      </div>
+      <p class="residual-info" id="residInfo"></p>
+    </div>
+    <div class="card">
+      <h3>Actual vs predicted</h3>
+      <p>Points near the diagonal line = high model accuracy</p>
+      <div class="chart-wrap" style="height:190px">
+        <canvas id="scatterChart" role="img" aria-label="Scatter plot comparing actual vs predicted values"></canvas>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  Built by <strong>Vansh Sirohi</strong> &middot; Predictive Analytics using Linear Regression &amp; Time-Series Forecasting &middot; Chart.js
+</footer>
+
+<script>
+  const DATASETS = {
+    sales: {
+      label: 'Monthly Sales Revenue (₹ Lakhs)',
+      unit: '₹L',
+      start: 2020,
+      values: [42,45,38,50,55,48,60,63,58,70,75,68,72,78,65,80,85,77,90,95,88,100,108,95,102,110,98,115,122,110,125,132,118,135,140,128,142,150,138,155,162,148,165,172,158,175,182,165]
+    },
+    temp: {
+      label: 'Global Temp Anomaly (°C × 100)',
+      unit: '°C×100',
+      start: 2015,
+      values: [87,92,105,110,99,108,115,101,112,118,107,119,124,111,122,128,116,126,132,120,130,136,123,133,139,127,138,144,131,142,147,135,145,151,139,148,155,143,152,158,146,156,163,149,159,165,152,162]
+    },
+    users: {
+      label: 'Monthly Active Users (thousands)',
+      unit: 'K',
+      start: 2021,
+      values: [12,14,13,16,18,17,20,22,21,25,28,26,30,33,31,36,40,37,43,47,44,50,55,51,58,63,59,67,73,68,76,82,77,86,93,87,95,103,97,106,114,108,118,126,120,130,139,132]
+    }
+  };
+
+  let charts = {};
+
+  function linReg(xs, ys) {
+    const n = xs.length;
+    const sx = xs.reduce((a, b) => a + b, 0);
+    const sy = ys.reduce((a, b) => a + b, 0);
+    const sxy = xs.reduce((a, x, i) => a + x * ys[i], 0);
+    const sxx = xs.reduce((a, x) => a + x * x, 0);
+    const m = (n * sxy - sx * sy) / (n * sxx - sx * sx);
+    const b = (sy - m * sx) / n;
+    return { m, b };
+  }
+
+  function rmse(actual, predicted) {
+    return Math.sqrt(actual.reduce((s, a, i) => s + Math.pow(a - predicted[i], 2), 0) / actual.length);
+  }
+
+  function mae(actual, predicted) {
+    return actual.reduce((s, a, i) => s + Math.abs(a - predicted[i]), 0) / actual.length;
+  }
+
+  function r2(actual, predicted) {
+    const mean = actual.reduce((a, b) => a + b, 0) / actual.length;
+    const ss_tot = actual.reduce((s, a) => s + Math.pow(a - mean, 2), 0);
+    const ss_res = actual.reduce((s, a, i) => s + Math.pow(a - predicted[i], 2), 0);
+    return 1 - ss_res / ss_tot;
+  }
+
+  function mape(actual, predicted) {
+    return actual.reduce((s, a, i) => s + Math.abs((a - predicted[i]) / a), 0) / actual.length * 100;
+  }
+
+  function render() {
+    const ds = DATASETS[document.getElementById('datasetSel').value];
+    const horizon = parseInt(document.getElementById('horizonSel').value);
+    const ys = ds.values;
+    const n = ys.length;
+    const xs = [...Array(n)].map((_, i) => i);
+
+    const { m, b } = linReg(xs, ys);
+    const trend = xs.map(x => m * x + b);
+    const residuals = ys.map((y, i) => y - trend[i]);
+    const std = Math.sqrt(residuals.reduce((s, r) => s + r * r, 0) / residuals.length);
+
+    const futureXs = [...Array(horizon)].map((_, i) => n + i);
+    const futureYs = futureXs.map(x => m * x + b);
+    const ciUpper = futureYs.map((y, i) => y + 1.96 * std * Math.sqrt(1 + 1 / n + Math.pow(i - n / 2, 2) / n));
+    const ciLower = futureYs.map((y, i) => y - 1.96 * std * Math.sqrt(1 + 1 / n + Math.pow(i - n / 2, 2) / n));
+
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const label = i => months[i % 12] + ' ' + (Math.floor(i / 12) + ds.start);
+
+    const histLabels = xs.map(i => label(i));
+    const futureLabels = futureXs.map(i => label(i));
+
+    const acc_r2 = r2(ys, trend);
+    const acc_rmse = rmse(ys, trend);
+    const acc_mae = mae(ys, trend);
+    const acc_mape = mape(ys, trend);
+    const trendDir = m > 0;
+
+    // Overview metrics
+    document.getElementById('overviewMetrics').innerHTML = `
+      <div class="metric">
+        <div class="lbl">Data points</div>
+        <div class="val">${n}</div>
+        <div class="chg">Monthly observations</div>
+      </div>
+      <div class="metric">
+        <div class="lbl">First value</div>
+        <div class="val">${Math.round(ys[0])} <span>${ds.unit}</span></div>
+        <div class="chg">${label(0)}</div>
+      </div>
+      <div class="metric">
+        <div class="lbl">Latest value</div>
+        <div class="val">${Math.round(ys[n-1])} <span>${ds.unit}</span></div>
+        <div class="chg ${trendDir ? 'up' : 'dn'}">${trendDir ? '↑ upward' : '↓ downward'} trend</div>
+      </div>
+      <div class="metric">
+        <div class="lbl">Forecast (month +${horizon})</div>
+        <div class="val">${Math.round(futureYs[horizon-1])} <span>${ds.unit}</span></div>
+        <div class="chg ${trendDir ? 'up' : 'dn'}">${trendDir ? '↑' : '↓'} ${((futureYs[horizon-1] - ys[n-1]) / ys[n-1] * 100).toFixed(1)}% projected</div>
+      </div>
+    `;
+
+    // Accuracy cards
+    const r2class = acc_r2 > 0.9 ? 'good' : acc_r2 > 0.7 ? 'warn' : 'bad';
+    document.getElementById('accGrid').innerHTML = `
+      <div class="acc-card"><div class="a-lbl">R² score</div><div class="a-val ${r2class}">${acc_r2.toFixed(4)}</div><div class="a-desc">Variance explained — closer to 1.0 is better</div></div>
+      <div class="acc-card"><div class="a-lbl">RMSE</div><div class="a-val">${acc_rmse.toFixed(2)}</div><div class="a-desc">Root mean squared error</div></div>
+      <div class="acc-card"><div class="a-lbl">MAE</div><div class="a-val">${acc_mae.toFixed(2)}</div><div class="a-desc">Mean absolute error</div></div>
+      <div class="acc-card"><div class="a-lbl">MAPE</div><div class="a-val">${acc_mape.toFixed(1)}%</div><div class="a-desc">Mean absolute percentage error</div></div>
+      <div class="acc-card"><div class="a-lbl">Slope (m)</div><div class="a-val">${m.toFixed(2)}</div><div class="a-desc">Units gained per time period</div></div>
+      <div class="acc-card"><div class="a-lbl">Intercept (b)</div><div class="a-val">${b.toFixed(1)}</div><div class="a-desc">Baseline value at t = 0</div></div>
+    `;
+
+    const meanRes = residuals.reduce((a, b) => a + b, 0) / residuals.length;
+    document.getElementById('residInfo').textContent =
+      `Mean residual: ${meanRes.toFixed(2)} | Std dev: ${std.toFixed(2)}  —  ${Math.abs(meanRes) < 2 ? 'Well-centered residuals ✓' : 'Possible systematic bias detected'}`;
+
+    // Destroy old charts
+    Object.values(charts).forEach(c => c.destroy());
+
+    // Trend chart
+    charts.trend = new Chart(document.getElementById('trendChart'), {
+      type: 'line',
+      data: {
+        labels: histLabels,
+        datasets: [
+          { label: 'Observed', data: ys, borderColor: '#2563eb', borderWidth: 1.5, pointRadius: 0, tension: 0.3, fill: false },
+          { label: 'Trend', data: trend, borderColor: '#d4537e', borderWidth: 2, pointRadius: 0, tension: 0, fill: false }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { ticks: { maxTicksLimit: 6, font: { size: 10 } }, grid: { display: false } },
+          y: { ticks: { font: { size: 10 } }, grid: { color: 'rgba(0,0,0,0.05)' } }
+        }
+      }
+    });
+
+    // Forecast chart
+    const allLabels = [...histLabels, ...futureLabels];
+    charts.forecast = new Chart(document.getElementById('forecastChart'), {
+      type: 'line',
+      data: {
+        labels: allLabels,
+        datasets: [
+          { label: 'Historical', data: [...ys, ...Array(horizon).fill(null)], borderColor: '#2563eb', borderWidth: 1.5, pointRadius: 0, tension: 0.3, fill: false },
+          { label: 'Forecast', data: [...Array(n).fill(null), ...futureYs], borderColor: '#2563eb', borderWidth: 2, borderDash: [6, 4], pointRadius: 0, fill: false },
+          { label: 'CI Upper', data: [...Array(n).fill(null), ...ciUpper], borderColor: 'rgba(37,99,235,0.15)', borderWidth: 0, pointRadius: 0, fill: '+1', backgroundColor: 'rgba(147,197,253,0.3)' },
+          { label: 'CI Lower', data: [...Array(n).fill(null), ...ciLower], borderColor: 'rgba(37,99,235,0.15)', borderWidth: 0, pointRadius: 0, fill: false }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { ticks: { maxTicksLimit: 8, font: { size: 10 } }, grid: { display: false } },
+          y: { ticks: { font: { size: 10 } }, grid: { color: 'rgba(0,0,0,0.05)' } }
+        }
+      }
+    });
+
+    // Residuals chart
+    charts.resid = new Chart(document.getElementById('residChart'), {
+      type: 'bar',
+      data: {
+        labels: histLabels,
+        datasets: [{
+          label: 'Residual',
+          data: residuals,
+          backgroundColor: residuals.map(r => r >= 0 ? 'rgba(37,99,235,0.55)' : 'rgba(212,83,126,0.55)'),
+          borderWidth: 0
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { ticks: { maxTicksLimit: 6, font: { size: 10 } }, grid: { display: false } },
+          y: { ticks: { font: { size: 10 } }, grid: { color: 'rgba(0,0,0,0.05)' }, title: { display: true, text: 'Error', font: { size: 10 } } }
+        }
+      }
+    });
+
+    // Actual vs Predicted scatter
+    charts.scatter = new Chart(document.getElementById('scatterChart'), {
+      type: 'scatter',
+      data: {
+        datasets: [
+          { label: 'Actual vs Predicted', data: ys.map((y, i) => ({ x: trend[i], y })), backgroundColor: 'rgba(37,99,235,0.45)', pointRadius: 3 },
+          { label: 'Perfect fit', data: [{ x: Math.min(...ys), y: Math.min(...ys) }, { x: Math.max(...ys), y: Math.max(...ys) }], type: 'line', borderColor: '#d4537e', borderWidth: 1.5, borderDash: [4, 3], pointRadius: 0 }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { title: { display: true, text: 'Predicted', font: { size: 10 } }, ticks: { font: { size: 10 } }, grid: { color: 'rgba(0,0,0,0.05)' } },
+          y: { title: { display: true, text: 'Actual', font: { size: 10 } }, ticks: { font: { size: 10 } }, grid: { color: 'rgba(0,0,0,0.05)' } }
+        }
+      }
+    });
+  }
+
+  document.getElementById('datasetSel').addEventListener('change', render);
+  document.getElementById('horizonSel').addEventListener('change', render);
+  render();
+</script>
+</body>
+</html>
